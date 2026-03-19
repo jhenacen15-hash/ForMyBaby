@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You ❤️</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #000000, #1a1a1a);
+  color: white;
+  text-align: center;
+  padding: 20px;
+  overflow: hidden;
+}
+
+.card {
+  background: #111;
+  padding: 20px;
+  border-radius: 20px;
+  max-width: 400px;
+  margin: auto;
+  box-shadow: 0 0 20px rgba(255,255,255,0.1);
+}
+
+input {
+  padding: 10px;
+  width: 80%;
+  border-radius: 10px;
+  border: none;
+  margin-top: 10px;
+}
+
+button {
+  margin-top: 15px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 10px;
+  background: black;
+  color: white;
+  cursor: pointer;
+  border: 1px solid white;
+}
+
+button:hover {
+  background: white;
+  color: black;
+}
+
+.hidden { display: none; }
+
+#catContainer {
+  position: relative;
+  margin-top: 20px;
+}
+
+#cat {
+  width: 200px;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.2s;
+}
+
+.floating {
+  position: absolute;
+  font-size: 12px;
+  font-weight: bold;
+  pointer-events: none;
+  user-select: none;
+  animation: floatUp 10s linear infinite;
+}
+
+@keyframes floatUp {
+  0% { transform: translateY(100vh); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translateY(-50px); opacity: 0; }
+}
+
+#photoContainer img {
+  max-width: 100%;
+  border-radius: 20px;
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h2 id="question">Hi 😊</h2>
+  <p id="text">Answer this first. My Bday is... "use /"</p>
+
+  <input id="answer" placeholder="Type here..." />
+  <br>
+  <button onclick="nextStep()">Next</button>
+
+  <div id="catContainer" class="hidden">
+    <h3>Pat the angry cat until it becomes happy 😾➡😺</h3>
+    <img id="cat" src="cat.jpg" alt="Angry Cat">
+    <p id="catText">Pats: 0/10</p>
+  </div>
+
+  <div id="photoContainer" class="hidden">
+    <img id="photo" src="photo.jpg" alt="For You ❤️">
+  </div>
+</div>
+
+<script>
+let step = 0;
+
+function nextStep() {
+  let input = document.getElementById("answer").value.trim().toLowerCase();
+
+  if(step === 0) {
+    if(input === "09/12/2005") {
+      step++;
+      document.getElementById("question").innerText = "Good job 😊";
+      document.getElementById("text").innerText = "What's my favorite color?";
+      document.getElementById("answer").value = "";
+    } else { alert("Wrong 😢 Try again"); }
+  }
+  else if(step === 1) {
+    if(input === "black") {
+      step++;
+      document.getElementById("question").innerText = "Nice 😌";
+      document.getElementById("text").innerText = "The one I love starts with... (N)";
+      document.getElementById("answer").value = "";
+    } else { alert("Wrong 😢"); }
+  }
+  else if(step === 2) {
+    if(input.startsWith("n")) {
+      step++;
+      document.getElementById("question").innerText = "Iloveyou baby kwah <3";
+      document.getElementById("text").style.display = "none";
+      document.getElementById("answer").style.display = "none";
+      document.querySelector("button").style.display = "none";
+
+      // Show cat puzzle
+      document.getElementById("catContainer").classList.remove("hidden");
+      setupCatPat();
+    } else { alert("Hint: starts with N 😉"); }
+  }
+}
+
+// Cat patting
+function setupCatPat() {
+  const cat = document.getElementById("cat");
+  const catText = document.getElementById("catText");
+  let pats = 0;
+  const requiredPats = 10;
+
+  function pat() {
+    pats++;
+    catText.innerText = `Pats: ${pats}/${requiredPats}`;
+    cat.style.transform = `scale(${1 + pats*0.02}) rotate(${(Math.random()-0.5)*20}deg)`;
+    if(pats >= requiredPats) {
+      cat.src = "happy-cat.png"; // change to happy cat image
+      setTimeout(showPhoto, 500);
+    }
+  }
+
+  cat.onclick = pat;
+  cat.onmousemove = (e) => {
+    if(e.buttons === 1) pat(); // support dragging
+  };
+}
+
+// Show photo + floating IMISSYOUBABY
+function showPhoto() {
+  document.getElementById("catContainer").classList.add("hidden");
+  const container = document.getElementById("photoContainer");
+  container.classList.remove("hidden");
+  createFloatingText(100);
+}
+
+// Floating IMISSYOUBABY
+// Floating IMISSYOUBABY that bounce around
+function createFloatingText(count = 500) {
+  const container = document.getElementById("photoContainer");
+  const colors = ["#ff4d4d","#ff99cc","#66ccff","#ffff66","#ffcc66","#cc66ff"];
+  const texts = [];
+
+  for (let i = 0; i < count; i++) {
+    const span = document.createElement("span");
+    span.innerText = "IMISSYOUBABY";
+    span.style.position = "absolute";
+    span.style.color = colors[Math.floor(Math.random() * colors.length)];
+    span.style.fontSize = Math.random() * 6 + 8 + "px"; // small for visibility
+    container.appendChild(span);
+
+    // Random initial position
+    let x = Math.random() * (window.innerWidth - 50);
+    let y = Math.random() * (window.innerHeight - 50);
+
+    // Random speed
+    let dx = (Math.random() - 0.5) * 2;
+    let dy = (Math.random() - 0.5) * 2;
+
+    texts.push({el: span, x, y, dx, dy});
+  }
+
+  // Animate all texts
+  function animate() {
+    texts.forEach(t => {
+      t.x += t.dx;
+      t.y += t.dy;
+
+      // Bounce off screen edges
+      if (t.x < 0 || t.x > window.innerWidth - 50) t.dx *= -1;
+      if (t.y < 0 || t.y > window.innerHeight - 50) t.dy *= -1;
+
+      t.el.style.left = t.x + "px";
+      t.el.style.top = t.y + "px";
+    });
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+}
+</script>
+
+</body>
+</html>
